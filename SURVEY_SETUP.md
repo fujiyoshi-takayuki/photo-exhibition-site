@@ -1,0 +1,48 @@
+# 写真展アンケート設定
+
+## 初回セットアップ
+
+1. Supabaseでプロジェクトを作成する。
+2. SQL Editorで `supabase/schema.sql` を実行する。
+3. Authentication > ProvidersでAnonymous Sign-Insを有効にする。
+4. Project URLとPublishable keyを `_data/survey.yml` に設定する。
+5. `survey_exhibitions` の対象行に、会期、作品番号、受付状態を設定する。
+
+`service_role` keyは管理者専用です。リポジトリ、HTML、JavaScriptには絶対に保存しないでください。
+
+## 写真展を追加する
+
+1. `_data/works/<展示キー>.yml` に作品データを用意する。
+2. アンケートページを作成し、front matterに次を指定する。
+
+```yaml
+---
+layout: survey
+title: "アンケートのタイトル"
+exhibition_key: "2026-summer"
+works_data: "2026-summer"
+readonly_url: "/2026/summer/作品一覧のURL/"
+---
+```
+
+3. Supabaseの`survey_exhibitions`へ同じ`exhibition_key`の行を登録する。
+4. QRコードはアンケートページのURLを指すように作成する。
+
+## 会期中の運用
+
+- 開始前にテスト用展示キーで、選択、確認、編集、送信、二重送信防止を確認する。
+- 本番開始時に`is_accepting_responses`を`true`にする。
+- 緊急停止時は`false`にする。JavaScriptの変更やGitHub Pagesの再デプロイは不要。
+- 回答データはSupabase管理画面からCSVとして取得する。
+
+## 会期終了後
+
+1. `is_accepting_responses`を`false`にする。
+2. アンケートへのリンクを外す。
+3. 著作権上、部員限定にする画像はGitHub Pagesの公開対象から削除する。
+
+GitHub Pagesに配置された画像は、長いURLやJavaScriptのパスワード画面では厳密に保護できません。部員限定アーカイブには、認証付きストレージを別途利用してください。
+
+## 二重回答防止の範囲
+
+同じ匿名Supabaseセッションでは、DBの一意制約によって1回答に制限されます。ブラウザのサイトデータをすべて削除した場合や別端末では新しい匿名利用者になるため、再回答できます。厳密な一人一回答が必要な場合は、来場者ごとの使い捨てコードを追加してください。
