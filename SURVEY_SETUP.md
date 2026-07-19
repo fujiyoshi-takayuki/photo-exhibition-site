@@ -8,6 +8,8 @@
 4. Project URLとPublishable keyを `_data/survey.yml` に設定する。
 5. `survey_exhibitions` の対象行に、会期、作品番号、受付状態を設定する。
 
+アンケート用JavaScriptまたはCSSを更新した場合は、ブラウザキャッシュを更新するため、`_data/survey.yml`の`asset_version`も変更します。
+
 `service_role` keyは管理者専用です。リポジトリ、HTML、JavaScriptには絶対に保存しないでください。
 
 ## 写真展を追加する

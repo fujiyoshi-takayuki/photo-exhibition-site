@@ -6,7 +6,7 @@
   <title>{{ page.title }}</title>
   <meta name="robots" content="noindex, nofollow, noarchive">
   <link rel="stylesheet" href="{{ '/css/style.css' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/css/survey.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/css/survey.css' | relative_url }}?v={{ site.data.survey.asset_version | escape }}">
 </head>
 <body>
   <main class="survey-page">
@@ -83,6 +83,6 @@
       </section>
     </form>
   </main>
-  <script type="module" src="{{ '/js/survey.js' | relative_url }}"></script>
+  <script type="module" src="{{ '/js/survey.js' | relative_url }}?v={{ site.data.survey.asset_version | escape }}"></script>
 </body>
 </html>
