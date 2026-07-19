@@ -122,9 +122,11 @@ insert into public.survey_exhibitions (
 ) values (
   '2025-gakusai',
   '2025年度 学祭写真展「燐光」',
-  array(select n::text from generate_series(1, 39) n),
+  array(select n::text from generate_series(1, 40) n),
   '2025-11-01 10:00:00+09',
   '2025-11-03 16:00:00+09',
   false
 )
-on conflict (exhibition_key) do nothing;
+on conflict (exhibition_key) do update
+set title = excluded.title,
+    work_ids = excluded.work_ids;
