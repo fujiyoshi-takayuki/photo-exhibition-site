@@ -116,6 +116,33 @@ $$;
 revoke all on function public.submit_survey(text, text, jsonb) from public, anon;
 grant execute on function public.submit_survey(text, text, jsonb) to authenticated;
 
+create or replace function public.get_exhibition_public_state(
+  p_exhibition_key text
+) returns table (
+  state text,
+  opens_at timestamptz,
+  closes_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select
+    case
+      when now() < e.opens_at then 'upcoming'
+      when now() <= e.closes_at then 'open'
+      else 'closed'
+    end,
+    e.opens_at,
+    e.closes_at
+  from public.survey_exhibitions e
+  where e.exhibition_key = p_exhibition_key;
+$$;
+
+revoke all on function public.get_exhibition_public_state(text) from public;
+grant execute on function public.get_exhibition_public_state(text) to anon, authenticated;
+
 -- 2025学祭の動作確認用。実運用時は日時と作品番号を対象展示に合わせて変更します。
 insert into public.survey_exhibitions (
   exhibition_key, title, work_ids, opens_at, closes_at, is_accepting_responses

@@ -8,6 +8,7 @@
 .survey-page { max-width: 1440px; margin: 0 auto; padding-top: 2rem; }
 .survey-intro { max-width: 760px; margin: 0 auto 2rem; text-align: center; }
 .survey-form { margin-top: 1.5rem; }
+.survey-form[data-state-loading="true"] #survey-editor { display: none; }
 .survey-heading-row { display: flex; gap: 1rem; align-items: baseline; justify-content: space-between; }
 .survey-help { color: #555; }
 .survey-status { position: sticky; top: .5rem; z-index: 1100; max-width: 760px; margin: 0 auto 1rem; }

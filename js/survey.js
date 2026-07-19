@@ -12,6 +12,9 @@ const cards = [...form.querySelectorAll(".survey-work-card")];
 const editor = form.querySelector("#survey-editor");
 const review = form.querySelector("#survey-review");
 const complete = form.querySelector("#survey-complete");
+const unavailable = form.querySelector("#survey-unavailable");
+const unavailableHeading = form.querySelector("#unavailable-heading");
+const unavailableMessage = form.querySelector("#survey-unavailable-message");
 const status = form.querySelector("#survey-status");
 const selectionCount = form.querySelector("#selection-count");
 const reviewButton = form.querySelector("#review-button");
@@ -26,6 +29,35 @@ let supabase;
 function setStatus(message = "", type = "") {
   status.textContent = message;
   status.className = `survey-status${type ? ` is-${type}` : ""}`;
+}
+
+function showUnavailable(publicState = "unavailable") {
+  editor.hidden = true;
+  review.hidden = true;
+  complete.hidden = true;
+  unavailable.hidden = false;
+  form.dataset.stateLoading = "false";
+  setStatus();
+
+  if (publicState === "closed") {
+    unavailableHeading.textContent = "写真展は終了しました";
+    unavailableMessage.textContent = "ご来場ならびにアンケートへのご協力、ありがとうございました。";
+  } else if (publicState === "upcoming") {
+    unavailableHeading.textContent = "アンケートはまだ始まっていません";
+    unavailableMessage.textContent = "写真展の開始後にご利用いただけます。";
+  } else {
+    unavailableHeading.textContent = "現在ご利用いただけません";
+    unavailableMessage.textContent = "公開状態を確認できませんでした。時間をおいて、もう一度お試しください。";
+  }
+}
+
+async function getPublicState() {
+  const { data, error } = await supabase.rpc("get_exhibition_public_state", {
+    p_exhibition_key: exhibitionKey,
+  });
+  if (error) throw error;
+  const publicState = Array.isArray(data) ? data[0] : data;
+  return publicState?.state || "unavailable";
 }
 
 function updateCharacterCount(textarea) {
@@ -153,15 +185,36 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-if (localStorage.getItem(storageKey)) {
-  window.location.replace(readonlyUrl);
-} else if (!supabaseUrl?.startsWith("https://") || !supabaseKey || supabaseKey === "YOUR_PUBLISHABLE_KEY") {
-  setStatus("現在、アンケートの接続設定中です。", "error");
-  editor.querySelectorAll("button, textarea").forEach((element) => { element.disabled = true; });
-} else {
+async function initializeSurvey() {
+  if (!supabaseUrl?.startsWith("https://") || !supabaseKey || supabaseKey === "YOUR_PUBLISHABLE_KEY") {
+    showUnavailable();
+    return;
+  }
+
   supabase = createClient(supabaseUrl, supabaseKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
   });
+
+  try {
+    const publicState = await getPublicState();
+    if (publicState !== "open") {
+      showUnavailable(publicState);
+      return;
+    }
+
+    if (localStorage.getItem(storageKey)) {
+      window.location.replace(readonlyUrl);
+      return;
+    }
+
+    unavailable.hidden = true;
+    editor.hidden = false;
+    form.dataset.stateLoading = "false";
+    updateSelectionUi();
+  } catch (error) {
+    console.error("Failed to load exhibition state.", error);
+    showUnavailable();
+  }
 }
 
-updateSelectionUi();
+initializeSurvey();

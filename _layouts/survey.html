@@ -20,6 +20,8 @@
       data-supabase-url="{{ site.data.survey.supabase_url | escape }}"
       data-supabase-key="{{ site.data.survey.supabase_publishable_key | escape }}"
       data-readonly-url="{{ page.readonly_url | relative_url }}"
+      data-entry-url="{{ page.entry_url | default: page.readonly_url | relative_url }}"
+      data-state-loading="true"
       novalidate
     >
       <div class="survey-status" id="survey-status" role="status" aria-live="polite"></div>
@@ -80,6 +82,12 @@
         <h2 id="complete-heading">ご協力ありがとうございました</h2>
         <p>アンケートへの回答を受け付けました。</p>
         <a class="survey-primary-button survey-link-button" href="{{ page.readonly_url | relative_url }}">作品一覧を見る</a>
+      </section>
+
+      <section id="survey-unavailable" class="survey-complete" aria-labelledby="unavailable-heading" hidden>
+        <h2 id="unavailable-heading">現在ご利用いただけません</h2>
+        <p id="survey-unavailable-message">公開状態を確認できませんでした。</p>
+        <a id="survey-entry-link" class="survey-primary-button survey-link-button" href="{{ page.entry_url | default: page.readonly_url | relative_url }}">写真展ページへ戻る</a>
       </section>
     </form>
   </main>

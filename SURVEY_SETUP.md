@@ -1,5 +1,7 @@
 # 写真展アンケート設定
 
+幹部向けの年間運用、作品掲載同意、回答管理、トラブル対応は、[`docs/2026運用マニュアル.md`](docs/2026運用マニュアル.md)を参照してください。
+
 ## 初回セットアップ
 
 1. Supabaseでプロジェクトを作成する。
@@ -11,6 +13,37 @@
 アンケート用JavaScriptまたはCSSを更新した場合は、ブラウザキャッシュを更新するため、`_data/survey.yml`の`asset_version`も変更します。
 
 `service_role` keyは管理者専用です。リポジトリ、HTML、JavaScriptには絶対に保存しないでください。
+
+## QR入口の状態切替
+
+QRコードは展示ごとの固定入口（例: `/2026/summer/`）を指します。入口とアンケート直リンクは、Supabaseのサーバー時刻で次のように切り替わります。
+
+- `opens_at`より前: 公開前画面
+- `opens_at`以上、`closes_at`以下: 会期中画面
+- `closes_at`より後: 終了画面
+- Supabaseへ接続できない場合: 利用不可画面
+
+初回導入時は、SQL Editorで`supabase/migrations/20260720_add_public_exhibition_state.sql`を実行します。
+
+入口ページは次のfront matterを使用します。
+
+```yaml
+---
+layout: exhibition-entry
+title: "2026年度 夏写真展"
+exhibition_key: "2026-summer"
+survey_url: "/2026/summer/survey/"
+works_url: "/2026/summer/works/"
+---
+```
+
+アンケートページには入口URLを指定します。
+
+```yaml
+entry_url: "/2026/summer/"
+```
+
+QRから部員限定ページや作品画像の直接URLへリンクしないでください。
 
 ## 写真展を追加する
 
@@ -24,11 +57,12 @@ title: "アンケートのタイトル"
 exhibition_key: "2026-summer"
 works_data: "2026-summer"
 readonly_url: "/2026/summer/作品一覧のURL/"
+entry_url: "/2026/summer/"
 ---
 ```
 
 3. Supabaseの`survey_exhibitions`へ同じ`exhibition_key`の行を登録する。
-4. QRコードはアンケートページのURLを指すように作成する。
+4. QRコードは展示の固定入口（例: `/2026/summer/`）を指すように作成する。
 
 ## 会期中の運用
 
