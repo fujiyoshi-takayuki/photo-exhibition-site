@@ -71,7 +71,7 @@ function renderReview() {
     const item = document.createElement("section");
     item.className = "review-work";
     const title = document.createElement("h3");
-    title.textContent = `No.${answer.work_id} ${answer.title}`;
+    title.textContent = `No.${answer.work_id.padStart(2, "0")} ${answer.title}`;
     const comment = document.createElement("p");
     comment.className = "review-comment";
     comment.textContent = answer.comment || "（作品への感想なし）";
